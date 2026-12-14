@@ -886,7 +886,13 @@ defmodule Ecto.Multi do
         merge_results(acc, value, names)
 
       {:error, {name, value, nested_acc}} ->
-        {acc, _names} = merge_results(acc, nested_acc, names)
+        {acc, names} = merge_results(acc, nested_acc, names)
+
+        if MapSet.member?(names, name) do
+          raise "cannot merge Multi; the following operations were found in " <>
+                  "both Ecto.Multi: #{Kernel.inspect([name])}"
+        end
+
         return.({name, value, acc})
     end
   end
