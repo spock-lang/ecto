@@ -37,6 +37,11 @@ defmodule Ecto.Repo.Registry do
 
   @impl true
   def handle_call({:associate, pid, name, value}, _from, table) do
+    case :ets.lookup(table, pid) do
+      [{^pid, old_ref, _, _}] -> Process.demonitor(old_ref, [:flush])
+      [] -> :ok
+    end
+
     ref = Process.monitor(pid)
     true = :ets.insert(table, {pid, ref, name, value})
     {:reply, :ok, table}
@@ -44,8 +49,11 @@ defmodule Ecto.Repo.Registry do
 
   @impl true
   def handle_info({:DOWN, ref, _type, pid, _reason}, table) do
-    [{^pid, ^ref, _, _}] = :ets.lookup(table, pid)
-    :ets.delete(table, pid)
+    case :ets.lookup(table, pid) do
+      [{^pid, ^ref, _, _}] -> :ets.delete(table, pid)
+      _ -> :ok
+    end
+
     {:noreply, table}
   end
 end
