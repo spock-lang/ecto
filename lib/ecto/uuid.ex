@@ -289,7 +289,7 @@ defmodule Ecto.UUID do
   @ns_per_ms 1_000_000
   # The minimum step when using increased clock precision with fractional
   # milliseconds based on nanoseconds.
-  @ns_minimal_step div(@ns_per_ms, @ns_possible_values)
+  @ns_minimal_step div(@ns_per_ms + @ns_possible_values - 1, @ns_possible_values)
 
   defp bingenerate_v7(opts) do
     {precision, rest} = Keyword.pop(opts, :precision, :millisecond)
